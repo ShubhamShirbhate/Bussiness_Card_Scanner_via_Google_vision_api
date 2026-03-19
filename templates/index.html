@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Scanner Application</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #f0f2f8;
+  --surface:  #ffffff;
+  --primary:  #4f46e5;
+  --primary-d:#3d35c9;
+  --primary-l:#eeedff;
+  --success:  #10b981;
+  --success-d:#059669;
+  --muted:    #6b7280;
+  --border:   #e5e7eb;
+  --text:     #111827;
+  --radius:   18px;
+  --shadow:   0 4px 24px rgba(79,70,229,0.09);
+}
+
+body {
+  margin: 0;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── APP BAR ── */
+.app-bar {
+  background: var(--surface);
+  margin: 16px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow);
+}
+
+.logo {
+  width: 40px; height: 40px;
+  background: var(--primary);
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.app-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(13px, 3.5vw, 18px);
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  text-align: center;
+  flex: 1;
+  padding: 0 12px;
+}
+
+.history-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--primary);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--primary-l);
+  padding: 7px 13px;
+  border-radius: 10px;
+  white-space: nowrap;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.history-link:hover { background: var(--primary); color: #fff; }
+
+/* ── MAIN CARD ── */
+.main-container {
+  margin: 16px;
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 24px 20px;
+  box-shadow: var(--shadow);
+}
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  margin-bottom: 10px;
+}
+
+/* ── TOGGLE BUTTONS ── */
+.toggle-buttons {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 22px;
+  background: var(--bg);
+  padding: 5px;
+  border-radius: 14px;
+}
+
+.toggle-buttons button {
+  flex: 1;
+  padding: 11px 10px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: all 0.22s;
+}
+
+.toggle-buttons button.active {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 4px 14px rgba(79,70,229,0.28);
+}
+
+/* ── PLACEHOLDER ── */
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 36px 20px;
+  background: var(--bg);
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  margin-bottom: 18px;
+  color: var(--muted);
+  transition: all 0.2s;
+}
+
+.placeholder-icon { font-size: 38px; opacity: 0.5; }
+.placeholder-text { font-size: 13px; text-align: center; opacity: 0.75; }
+
+/* ── PREVIEW IMAGE ── */
+#preview {
+  width: 100%;
+  border-radius: 14px;
+  display: none;
+  margin-bottom: 18px;
+  object-fit: contain;
+  max-height: 280px;
+  border: 1.5px solid var(--border);
+}
+
+/* ── STATUS BADGE ── */
+.status-badge {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: #f0fdf4;
+  border: 1.5px solid #bbf7d0;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #15803d;
+  font-weight: 500;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.status-badge span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-badge.show { display: flex; }
+
+/* ── DIVIDER ── */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+
+/* ── BUTTONS ── */
+.scan-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  background: var(--success);
+  color: white;
+}
+.scan-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.scan-btn.primary { background: var(--primary); }
+
+/* ── CAMERA MODAL ── */
+#cameraModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: black;
+  z-index: 9999;
+}
+
+#video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* overlay layout */
+.scanner-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 50px 20px 44px;
+}
+
+.scanner-label {
+  font-family: 'Syne', sans-serif;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  background: rgba(0,0,0,0.5);
+  padding: 8px 20px;
+  border-radius: 20px;
+  backdrop-filter: blur(4px);
+}
+
+/* scanner box */
+.scanner-box {
+  position: relative;
+  width: min(78vw, 320px);
+  aspect-ratio: 1.6 / 1;
+  border-radius: 16px;
+}
+
+.scanner-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px dashed rgba(255,255,255,0.25);
+  border-radius: 16px;
+}
+
+.corner {
+  position: absolute;
+  width: 24px; height: 24px;
+  border: 4px solid var(--primary);
+}
+.top-left    { top:-3px;    left:-3px;    border-right:none; border-bottom:none; border-top-left-radius:6px; }
+.top-right   { top:-3px;    right:-3px;   border-left:none;  border-bottom:none; border-top-right-radius:6px; }
+.bottom-left { bottom:-3px; left:-3px;    border-right:none; border-top:none;    border-bottom-left-radius:6px; }
+.bottom-right{ bottom:-3px; right:-3px;   border-left:none;  border-top:none;    border-bottom-right-radius:6px; }
+
+.scan-line {
+  position: absolute;
+  left: 4px; right: 4px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  animation: scanMove 2s ease-in-out infinite;
+}
+@keyframes scanMove {
+  0%   { top:0%;   opacity:0; }
+  10%  { opacity:1; }
+  90%  { opacity:1; }
+  100% { top:100%; opacity:0; }
+}
+
+/* camera controls */
+.camera-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  width: 100%;
+}
+
+.capture-btn {
+  width: 70px; height: 70px;
+  background: white;
+  border-radius: 50%;
+  border: 5px solid var(--primary);
+  cursor: pointer;
+  transition: transform 0.15s;
+  box-shadow: 0 0 0 5px rgba(79,70,229,0.2);
+}
+.capture-btn:active { transform: scale(0.93); }
+
+.close-btn {
+  background: rgba(239,68,68,0.9);
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ── RESPONSIVE CENTER ON DESKTOP ── */
+@media (min-width: 600px) {
+  .app-bar        { max-width: 520px; margin: 20px auto 0; }
+  .main-container { max-width: 520px; margin: 16px auto; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- APP BAR — identical href -->
+<div class="app-bar">
+  <div class="logo"></div>
+  <div class="app-title">Card Scanner Application</div>
+  <a href="/history" class="history-link">📂 History</a>
+</div>
+
+<!-- MAIN CARD -->
+<div class="main-container">
+  <form id="form" action="/upload" method="post" enctype="multipart/form-data">
+
+    <!-- Toggle — identical IDs, onclick, and class logic -->
+    <div class="section-label">Scan Mode</div>
+    <div class="toggle-buttons">
+      <button type="button" id="uploadBtn" class="active" onclick="setMode('upload')">📁 Upload</button>
+      <button type="button" id="captureBtn" onclick="setMode('capture')">📷 Capture</button>
+    </div>
+
+    <!-- Status badge -->
+    <div class="status-badge" id="statusBadge">
+      ✅ <span id="statusText">Image ready</span>
+    </div>
+
+    <!-- Preview — same id="preview" -->
+    <img id="preview" class="preview">
+
+    <!-- Placeholder shown before image selected -->
+    <div class="placeholder" id="placeholder">
+      <div class="placeholder-icon">🪪</div>
+      <div class="placeholder-text">Select or capture a business card image</div>
+    </div>
+
+    <!-- Hidden file input — same name, id, accept -->
+    <input type="file"
+           name="file"
+           id="fileInput"
+           accept="image/*"
+           hidden
+           required>
+
+    <div class="divider"></div>
+
+    <!-- Action buttons — same onclick / type -->
+    <button type="button" class="scan-btn" onclick="handleChoose()">
+      📸 Choose / Capture Image
+    </button>
+
+    <button type="submit" class="scan-btn primary">
+      🔍 Send for Scanning
+    </button>
+
+  </form>
+</div>
+
+<!-- CAMERA MODAL — same id="cameraModal", id="video" -->
+<div id="cameraModal">
+  <video id="video" autoplay playsinline></video>
+
+  <div class="scanner-overlay">
+    <div class="scanner-label">Align card within the frame</div>
+
+    <div class="scanner-box">
+      <div class="corner top-left"></div>
+      <div class="corner top-right"></div>
+      <div class="corner bottom-left"></div>
+      <div class="corner bottom-right"></div>
+      <div class="scan-line"></div>
+    </div>
+
+    <div class="camera-controls">
+      <button class="close-btn" onclick="closeCamera()">✕ Close</button>
+      <button class="capture-btn" onclick="captureImage()"></button>
+      <div style="width:80px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPT — 100% identical to original -->
+<script>
+
+let mode = "upload";
+let video = document.getElementById("video");
+let stream = null;
+
+function setMode(selected) {
+    mode = selected;
+    document.getElementById("uploadBtn").classList.remove("active");
+    document.getElementById("captureBtn").classList.remove("active");
+
+    if(mode === "upload") {
+        document.getElementById("uploadBtn").classList.add("active");
+    } else {
+        document.getElementById("captureBtn").classList.add("active");
+    }
+}
+
+function handleChoose() {
+    if(mode === "upload") {
+        document.getElementById("fileInput").click();
+    } else {
+        openCamera();
+    }
+}
+
+async function openCamera() {
+    document.getElementById("cameraModal").style.display = "block";
+
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "environment" },
+            audio: false
+        });
+        video.srcObject = stream;
+    } catch (err) {
+        alert("Camera not supported or permission denied.");
+    }
+}
+
+function closeCamera() {
+    document.getElementById("cameraModal").style.display = "none";
+    if(stream) {
+        stream.getTracks().forEach(track => track.stop());
+    }
+}
+
+function captureImage() {
+
+    let canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    let ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0);
+
+    canvas.toBlob(function(blob) {
+
+        let file = new File([blob], "card.jpg", { type: "image/jpeg" });
+
+        let dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+
+        document.getElementById("fileInput").files = dataTransfer.files;
+
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            showPreview(e.target.result, "card.jpg");
+        };
+        reader.readAsDataURL(blob);
+
+        closeCamera();
+
+    }, "image/jpeg");
+}
+
+document.getElementById("fileInput").addEventListener("change", function(e){
+    const file = e.target.files[0];
+    if(file){
+        const reader = new FileReader();
+        reader.onload = function(event){
+            showPreview(event.target.result, file.name);
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+/* small helper to show preview + status badge */
+function showPreview(src, name) {
+    let preview = document.getElementById("preview");
+    preview.src = src;
+    preview.style.display = "block";
+
+    document.getElementById("placeholder").style.display = "none";
+
+    document.getElementById("statusText").textContent = name;
+    document.getElementById("statusBadge").classList.add("show");
+}
+
+</script>
+
+</body>
+</html>

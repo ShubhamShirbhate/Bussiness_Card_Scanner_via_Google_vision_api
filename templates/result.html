@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validate Card</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#f3f4f6;
+  --card:#ffffff;
+  --primary:#4f46e5;
+  --primary-d:#3d35c9;
+  --muted:#6b7280;
+  --border:#e5e7eb;
+  --shadow:0 8px 25px rgba(0,0,0,0.06);
+}
+
+body.dark{
+  --bg:#111827;
+  --card:#1f2937;
+  --primary:#6366f1;
+  --muted:#9ca3af;
+  --border:#374151;
+  color:white;
+}
+
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:var(--bg);
+  transition:0.3s;
+}
+
+/* HEADER */
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:25px 30px 10px;
+}
+
+.header h1{
+  font-size:22px;
+  font-weight:600;
+}
+
+.toggle{
+  cursor:pointer;
+  font-size:14px;
+  padding:6px 10px;
+  background:var(--card);
+  border-radius:8px;
+  box-shadow:var(--shadow);
+}
+
+/* IMAGE PREVIEW */
+.image-preview{
+  margin:0 30px;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+}
+
+.image-preview img{
+  width:100%;
+  display:block;
+}
+
+/* CARD */
+.card{
+  background:var(--card);
+  margin:20px 30px;
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  transition:0.3s;
+}
+
+.card-header{
+  padding:20px;
+  border-bottom:1px solid var(--border);
+  font-weight:600;
+}
+
+.card-body{
+  padding:20px;
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+
+.label{
+  font-size:12px;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+
+input{
+  padding:12px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:transparent;
+  transition:0.3s;
+}
+
+input:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(79,70,229,0.15);
+  transform:scale(1.02);
+}
+
+/* SAVE BUTTON */
+.footer{
+  padding:20px;
+  border-top:1px solid var(--border);
+}
+
+.save-btn{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:14px;
+  background:var(--primary);
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.save-btn:hover{
+  background:var(--primary-d);
+  transform:translateY(-2px);
+}
+
+/* MOBILE STICKY */
+@media(max-width:768px){
+  .footer{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:var(--card);
+  }
+  body{
+    padding-bottom:100px;
+  }
+}
+
+/* TOAST */
+.toast{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#22c55e;
+  color:white;
+  padding:12px 18px;
+  border-radius:10px;
+  box-shadow:var(--shadow);
+  display:none;
+  animation:fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h1>📝 Validate Extracted Data</h1>
+  <div class="toggle" onclick="toggleDark()">🌙 Dark Mode</div>
+</div>
+
+<!-- IMAGE PREVIEW -->
+{% if image_path %}
+<div class="image-preview">
+  <img src="/{{image_path}}">
+</div>
+{% endif %}
+
+<form action="/confirm" method="post" onsubmit="showToast()">
+
+<div class="card">
+
+  <div class="card-header">
+    Review & Edit Details
+  </div>
+
+  <div class="card-body">
+
+    <div class="field">
+      <div class="label">Name</div>
+      <input name="name" value="{{data['Name']}}">
+    </div>
+
+    <div class="field">
+      <div class="label">Designation</div>
+      <input name="designation" value="{{data['Designation']}}">
+    </div>
+
+    <div class="field">
+      <div class="label">Organization</div>
+      <input name="organization" value="{{data['Organization']}}">
+    </div>
+
+    <div class="field">
+      <div class="label">Phones</div>
+      <input name="phones" value="{{ ', '.join(data['Phones']) }}">
+    </div>
+
+    <div class="field">
+      <div class="label">Emails</div>
+      <input name="emails" value="{{ ', '.join(data['Emails']) }}">
+    </div>
+
+    <div class="field">
+      <div class="label">Websites</div>
+      <input name="websites" value="{{ ', '.join(data['Websites']) }}">
+    </div>
+
+    <div class="field" style="grid-column:1/-1;">
+      <div class="label">Address</div>
+      <input name="address" value="{{data['Address']}}">
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <button class="save-btn">✅ Confirm & Save</button>
+  </div>
+
+</div>
+
+</form>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  ✔ Data Saved Successfully!
+</div>
+
+<script>
+
+function toggleDark(){
+  document.body.classList.toggle("dark");
+}
+
+function showToast(){
+  const toast = document.getElementById("toast");
+  toast.style.display="block";
+  setTimeout(()=>{ toast.style.display="none"; },2000);
+}
+
+</script>
+
+</body>
+</html>
